@@ -103,10 +103,12 @@ let devotionalUtterance=null;
 function toggleDevotionalAudio(){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){alert('Audio playback is not supported by this browser. Please open Sharpening Iron in Safari and try again.');return;}
  const synth=window.speechSynthesis;const button=document.getElementById('listenDevotionalBtn');
- if(synth.speaking){synth.cancel();if(button)button.textContent='â¶ Listen';return;}
+ if(synth.speaking||synth.pending){synth.cancel();if(button)button.textContent='â¶ Listen';return;}
  const now=new Date();const start=new Date(now.getFullYear(),0,1);const day=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-start)/86400000);const week=devotionalWeeks[Math.floor(day/7)%devotionalWeeks.length];const angle=dailyAngles[day%dailyAngles.length];
  const spokenText=`Today's Daily Word. ${week.title}. ${week.ref}, New International Version. ${week.truth} ${angle.prompt} Today's challenge: ${angle.challenge}`;
- devotionalUtterance=new SpeechSynthesisUtterance(spokenText);devotionalUtterance.lang='en-US';devotionalUtterance.rate=0.92;
+ devotionalUtterance=new SpeechSynthesisUtterance(spokenText);devotionalUtterance.lang='en-US';devotionalUtterance.rate=0.88;devotionalUtterance.pitch=1.02;devotionalUtterance.volume=1;
+ const chooseVoice=()=>{const voices=synth.getVoices();const english=voices.filter(v=>/^en(-|_)/i.test(v.lang));const preferred=english.find(v=>/samantha|ava|allison|jenny|aria|natural|neural|enhanced/i.test(v.name))||english.find(v=>/^en-US$/i.test(v.lang))||english[0];if(preferred)devotionalUtterance.voice=preferred;};
+ chooseVoice();if(!devotionalUtterance.voice&&synth.onvoiceschanged!==undefined){synth.onvoiceschanged=()=>{chooseVoice();};}
  devotionalUtterance.onend=()=>{if(button)button.textContent='â¶ Listen';};devotionalUtterance.onerror=()=>{if(button)button.textContent='â¶ Listen';};
  if(button)button.textContent='â  Stop';synth.cancel();synth.speak(devotionalUtterance);
 }
